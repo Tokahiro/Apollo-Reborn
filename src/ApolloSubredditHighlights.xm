@@ -1232,7 +1232,8 @@ static void ApolloHLFetchHighlights(NSString *subredditName, BOOL force, void (^
         : [NSString stringWithFormat:@"https://www.reddit.com/r/%@/hot.json?limit=%ld&raw_json=1", escaped, (long)kApolloHLFetchLimit];
     // When the feed shows hidden posts, a hidden pinned post is in the feed, and
     // the de-dup below collapses its row. Ask for it too, so the carousel shows it.
-    if (ApolloShowHiddenShowsInSubreddits() && ApolloShowHiddenSubredditForListingPath([@"r/" stringByAppendingString:subredditName])) {
+    NSString *showHiddenSubreddit = ApolloShowHiddenSubredditForListingPath([@"r/" stringByAppendingString:subredditName]);
+    if (ApolloShowHiddenEnabledForSubreddit(showHiddenSubreddit, [NSUserDefaults standardUserDefaults])) {
         urlString = [urlString stringByAppendingString:@"&show=all"];
     }
 

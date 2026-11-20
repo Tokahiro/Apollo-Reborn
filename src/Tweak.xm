@@ -4740,6 +4740,8 @@ static void ApolloShowRedditRateLimitToast(NSTimeInterval seconds) {
     sSortFavoritesAlphabetically = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeySortFavoritesAlphabetically];
     sConfirmFavoriteToggle = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyConfirmFavoriteToggle];
     ApolloShowHiddenSetShowsInSubreddits([[NSUserDefaults standardUserDefaults] boolForKey:UDKeyShowHiddenPostsInSubreddits]);
+    ApolloShowHiddenSetRemembersChoices([[NSUserDefaults standardUserDefaults] boolForKey:UDKeyShowHiddenPostsRememberPerSubreddit],
+                                        [NSUserDefaults standardUserDefaults]);
     sHideSubredditListDescriptions = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyHideSubredditListDescriptions];
     sHideMultiredditDescriptions = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyHideMultiredditDescriptions];
     sEnableFlairColors = [[NSUserDefaults standardUserDefaults] boolForKey:UDKeyEnableFlairColors];

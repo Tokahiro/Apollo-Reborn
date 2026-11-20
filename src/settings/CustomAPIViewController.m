@@ -3283,6 +3283,8 @@ static NSInteger ApolloHeaderStylePickerValue(NSInteger index, BOOL blurAvailabl
 }
 
 - (ApolloSettingsSection *)buildSubredditFeedsSection {
+    __weak typeof(self) weakSelf = self;
+
     ApolloSettingsRow *showHiddenPosts =
         [ApolloSettingsRow switchRowWithID:@"sub.showHiddenPosts"
                                      title:@"Show Hidden Posts"
@@ -3292,9 +3294,40 @@ static NSInteger ApolloHeaderStylePickerValue(NSInteger index, BOOL blurAvailabl
                                       [[NSUserDefaults standardUserDefaults] setBool:sender.isOn
                                                                               forKey:UDKeyShowHiddenPostsInSubreddits];
                                   }];
+    ApolloSettingsRow *rememberPerSubreddit =
+        [ApolloSettingsRow switchRowWithID:@"sub.showHiddenPostsRemember"
+                                     title:@"Remember Per Subreddit"
+                                      isOn:^BOOL { return ApolloShowHiddenRemembersChoices(); }
+                                  onToggle:^(UISwitch *sender) {
+                                      [[NSUserDefaults standardUserDefaults] setBool:sender.isOn
+                                                                              forKey:UDKeyShowHiddenPostsRememberPerSubreddit];
+                                      ApolloShowHiddenSetRemembersChoices(sender.isOn, [NSUserDefaults standardUserDefaults]);
+                                  }];
+    ApolloSettingsRow *resetChoices =
+        [ApolloSettingsRow buttonRowWithID:@"sub.showHiddenPostsReset"
+                                     title:@"Reset Subreddit Choices"
+                                    action:^{ [weakSelf promptResetShowHiddenChoices]; }];
+    resetChoices.visible = ^BOOL {
+        // Also this launch's choices: they win over the setting until Apollo quits.
+        return ApolloShowHiddenHasChoices([NSUserDefaults standardUserDefaults]);
+    };
+
     return [ApolloSettingsSection sectionWithTitle:@"Subreddit Feeds"
-                                            footer:@"Posts you hid, and posts Reddit hides because you voted on them, show up again in subreddit feeds. Home, Popular, All and multireddits still hide them."
-                                              rows:@[ showHiddenPosts ]];
+                                            footer:@"Posts you hid, and posts Reddit hides because you voted on them, show up again in subreddit feeds. Home, Popular, All and multireddits still hide them.\n\nA subreddit's ••• menu changes this for that subreddit. Remember Per Subreddit keeps that choice after Apollo quits."
+                                              rows:@[ showHiddenPosts, rememberPerSubreddit, resetChoices ]];
+}
+
+- (void)promptResetShowHiddenChoices {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Reset Subreddit Choices?"
+                                                                   message:@"Every subreddit goes back to the Show Hidden Posts setting."
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"Reset" style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *action) {
+        ApolloShowHiddenClearChoices([NSUserDefaults standardUserDefaults]);
+        [weakSelf visibilityDidChange];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (ApolloSettingsSection *)buildSubredditsLayoutSection {
