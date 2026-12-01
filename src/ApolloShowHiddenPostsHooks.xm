@@ -30,7 +30,7 @@ extern NSString *ApolloSubredditNameFromViewController(UIViewController *viewCon
 @interface RDKClient : NSObject
 @end
 
-static BOOL ApolloShowHiddenPostsEnabledForSubreddit(NSString *subreddit) {
+BOOL ApolloShowHiddenPostsEnabledForSubreddit(NSString *subreddit) {
     if (subreddit.length == 0) return NO;
     NSNumber *choice = ApolloShowHiddenChoiceForSubreddit(subreddit, sShowHiddenPostsRememberPerSubreddit,
                                                           [NSUserDefaults standardUserDefaults]);

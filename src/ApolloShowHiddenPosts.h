@@ -12,6 +12,10 @@ extern "C" {
 // multireddits, search and comment pages all return nil.
 NSString *_Nullable ApolloShowHiddenSubredditForListingPath(NSString *_Nullable path);
 
+// Whether `subreddit`'s listings get show=all: its ••• choice, else the
+// setting. NO for nil. Defined in ApolloShowHiddenPostsHooks.xm.
+BOOL ApolloShowHiddenPostsEnabledForSubreddit(NSString *_Nullable subreddit);
+
 // A copy of `parameters` with show=all, so the listing keeps hidden posts.
 NSDictionary *ApolloShowHiddenListingParameters(NSDictionary *_Nullable parameters);
 
